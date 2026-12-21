@@ -1,47 +1,45 @@
 # Hatsu (発)
 
-> Custom-forged AI skills that sharpen how coding agents think, plan, and build.
+> Custom-forged AI skills that sharpen how coding agents think, explore, and ship.
 
-In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialized techniques crafted for specific jobs. This repository is a personal toolkit of modular [Agent Skills](https://agentskills.io) designed to work across AI coding agents (Claude Code, Antigravity, Cursor, Codex, and any agent supporting `SKILL.md`).
+In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialized techniques crafted for specific jobs. This repository packages modular [Agent Skills](https://agentskills.io) modeled on the core principles of Nen to cover the full AI-assisted coding workflow across Claude Code, Antigravity, Cursor, Codex, and any agent supporting `SKILL.md`.
 
 ---
 
 ## Skills
 
-| Skill | Nen Type | Purpose | Modes |
+| Skill | Nen Principle | Lifecycle | Purpose |
 | :--- | :--- | :--- | :--- |
-| [**`ren`**](./skills/ren/SKILL.md) *(練 — Refine)* | **Enhancer** | Transforms casual, generic English coding prompts into precise, senior-engineer-grade technical prompts grounded in your actual codebase. | `quick` · `standard` · `deep` |
+| [**`ren`**](./skills/ren/SKILL.md) *(練 — Refine)* | **Enhancer** | **Before coding** | Upgrades vague English prompts into senior-engineer technical specs grounded in your repo (`quick` · `standard` · `deep`). |
+| [**`zetsu`**](./skills/zetsu/SKILL.md) *(絶 — Suppress)* | **Suppression** | **During coding** | Cuts token burn in large repos via a compact `.hatsu/map.md`, surgical read habits, and a toggleable always-on provider rule block (`on` · `off` · `refresh` · `handoff`). |
+| [**`ten`**](./skills/ten/SKILL.md) *(纏 — Wrap)* | **Containment** | **After coding** | Inspects your real git diff and writes concise, reviewer-first PRs with Before/After UI tables, backend summaries, and verification steps. |
 
 ---
 
-## Spotlight: `ren`
+## How They Fit Together
 
-Most developers get mediocre output from AI coding tools not because the model is weak, but because prompts rely on vague English (*"make it fast, smooth, and clean, and don't let it break"*).
+1. **Before coding — `ren`**
+   Turn a casual prompt (*"add a search bar that feels fast and doesn't break"*) into a crisp, repo-grounded engineering specification with concrete mechanisms, edge cases, and acceptance criteria.
+2. **During coding — `zetsu`**
+   Run `zetsu on` in a large repository to generate a ≤150-line `.hatsu/map.md` and automatically inject a guarded rule block into your provider's instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/zetsu.mdc`, or `.github/copilot-instructions.md`). Toggle off cleanly anytime with `zetsu off`, or distill a long chat with `zetsu handoff`.
+3. **After coding — `ten`**
+   Generate a scannable, fluff-free Pull Request from your actual `git diff` — automatically adapting sections for UI changes (Before/After screenshot table), backend/API/DB changes, rollout notes, and verification steps, with optional `gh pr create --draft`.
 
-**`ren`** bridges that gap by:
-1. **Detecting the task archetype** — routes automatically between *Feature/Build*, *Bug Fix*, *Refactor*, *UI/Design*, and *Performance/Reliability*.
-2. **Grounding in your repo** — inspects `package.json`, configs, and target files so the refined prompt cites real paths, libraries, and conventions.
-3. **Replacing adjectives with mechanisms** — turns hand-wavy requests into concrete primitives (`AbortController`, debouncing, explicit UI state machines, optimistic rollback, `prefers-reduced-motion`, WCAG/keyboard accessibility).
-4. **Right-sizing the output** — switches between `quick` (4–8 line surgical prompt), `standard` (structured spec), and `deep` (multi-file architecture + verification plan).
-5. **Teaching as it refines** — ends with a brief *Key Upgrades Made* diff so you pick up senior engineering vocabulary over time.
+---
 
-### Before vs. After
+## Quick Usage Examples
 
-**Raw prompt:**
-> *"Add a search bar to the users table so it searches as I type, make sure it doesn't lag or show old results, and show something nice when nothing is found."*
-
-**Refined with `ren` (`standard` mode):**
-> - **Input & Request Handling**: Debounce query changes (300ms) and cancel superseded in-flight requests via `AbortController` so slow earlier responses never overwrite newer results.
-> - **URL Sync**: Persist the query in URL search params (`?q=`) so filtered views survive reloads.
-> - **UI State Machine**: Zero-CLS inline loading indicator, actionable empty state with a one-click *"Clear search"* control, and a recoverable inline error banner with Retry.
-> - **Accessibility**: `role="searchbox"` with explicit labeling and polite `aria-live="polite"` result-count announcements.
-
-### Using `ren`
-
-Invoke it before sending a prompt to your coding agent:
-- *"Use `ren` to refine this prompt: ..."*
-- *"Quick ren: fix the dropdown clipping on the right edge"*
-- *"Deep ren: harden checkout against double charges and dropped connections"*
+- **Refine a prompt (`ren`):**
+  - *"Use `ren` to refine this prompt: ..."*
+  - *"Quick ren: fix the dropdown clipping on the right edge"*
+  - *"Deep ren: harden checkout against double charges and dropped connections"*
+- **Suppress token waste (`zetsu`):**
+  - *"Run `zetsu on` in this repo"* → builds `.hatsu/map.md` & wires always-on rules into your AI provider config
+  - *"Run `zetsu off`"* → cleanly removes the guarded rule block
+  - *"Run `zetsu handoff`"* → generates a compact <30-line context brief for a fresh session
+- **Write a PR (`ten`):**
+  - *"Use `ten` to write a PR for this branch"*
+  - *"Use `ten` and open a draft PR against `main`"*
 
 ---
 
@@ -56,14 +54,16 @@ npx skills add j35dev/hatsu
 Install a specific skill:
 ```bash
 npx skills add j35dev/hatsu --skill ren
+npx skills add j35dev/hatsu --skill zetsu
+npx skills add j35dev/hatsu --skill ten
 ```
 
 ### Manual Installation
-Clone the repo and copy any skill folder from `skills/<skill-name>` into your agent's skills directory (for example, `.agents/skills/`, `.claude/skills/`, or `~/.agents/skills/`):
+Clone the repo and copy any folder from `skills/<skill-name>` into your agent's skills directory (for example, `.agents/skills/`, `.claude/skills/`, or `~/.agents/skills/`):
 
 ```bash
 git clone https://github.com/j35dev/hatsu.git
-cp -r hatsu/skills/ren .agents/skills/ren
+cp -r hatsu/skills/* .agents/skills/
 ```
 
 ---
@@ -76,10 +76,18 @@ hatsu/
 ├── LICENSE
 ├── .gitignore
 └── skills/
-    └── ren/
-        ├── SKILL.md                 # Core trigger metadata & instructions
+    ├── ren/
+    │   ├── SKILL.md
+    │   └── references/
+    │       └── examples.md
+    ├── zetsu/
+    │   ├── SKILL.md
+    │   └── references/
+    │       └── provider-snippets.md
+    └── ten/
+        ├── SKILL.md
         └── references/
-            └── examples.md          # Calibrated Before → After examples
+            └── examples.md
 ```
 
 ---
@@ -89,7 +97,7 @@ hatsu/
 Each skill lives in `skills/<skill-name>/` and follows progressive disclosure:
 
 1. Create `skills/<skill-name>/SKILL.md` with concise YAML frontmatter (`name` and `description`) and clear procedural instructions.
-2. Keep `SKILL.md` focused and high-signal; place longer examples, checklists, or scripts in `references/` or `scripts/`.
+2. Keep `SKILL.md` focused and high-signal; place longer examples, templates, or scripts in `references/` or `scripts/`.
 3. Register the new skill in the [Skills](#skills) table above.
 
 ---
