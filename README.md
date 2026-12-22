@@ -1,45 +1,46 @@
 # Hatsu (発)
 
-> Custom-forged AI skills that sharpen how coding agents think, explore, and ship.
+> Custom-forged AI skills that sharpen how coding agents think, explore, debug, secure, and ship.
 
-In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialized techniques crafted for specific jobs. This repository packages modular [Agent Skills](https://agentskills.io) modeled on the core principles of Nen to cover the full AI-assisted coding workflow across Claude Code, Antigravity, Cursor, Codex, and any agent supporting `SKILL.md`.
+In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialized techniques crafted for specific jobs. This repository packages modular [Agent Skills](https://agentskills.io) modeled on core Nen techniques to cover the entire AI-assisted engineering lifecycle across Claude Code, Antigravity, Cursor, Codex, and any agent supporting `SKILL.md`.
 
 ---
 
 ## Skills
 
-| Skill | Nen Principle | Lifecycle | Purpose |
+| Skill | Nen Technique | Stage | Purpose |
 | :--- | :--- | :--- | :--- |
-| [**`ren`**](./skills/ren/SKILL.md) *(練 — Refine)* | **Enhancer** | **Before coding** | Upgrades vague English prompts into senior-engineer technical specs grounded in your repo (`quick` · `standard` · `deep`). |
-| [**`zetsu`**](./skills/zetsu/SKILL.md) *(絶 — Suppress)* | **Suppression** | **During coding** | Cuts token burn in large repos via a compact `.hatsu/map.md`, surgical read habits, and a toggleable always-on provider rule block (`on` · `off` · `refresh` · `handoff`). |
-| [**`ten`**](./skills/ten/SKILL.md) *(纏 — Wrap)* | **Containment** | **After coding** | Inspects your real git diff and writes concise, reviewer-first PRs with Before/After UI tables, backend summaries, and verification steps. |
+| [**`ren`**](./skills/ren/SKILL.md) *(練 — Refine)* | Enhancement | **Before coding** | Upgrades vague English prompts into senior-engineer technical specs grounded in your repo (`quick` · `standard` · `deep`). |
+| [**`en`**](./skills/en/SKILL.md) *(円 — Circle)* | Radar / Sensing | **Explore** | Traces any feature end-to-end (UI → state → API → DB) or onboards you to a repo with flow diagrams and exact `file:line` citations. |
+| [**`zetsu`**](./skills/zetsu/SKILL.md) *(絶 — Suppress)* | Suppression | **During coding** | Cuts token burn in large repos via a compact `.hatsu/map.md`, surgical read habits, and a toggleable always-on provider rule block (`on` · `off` · `refresh` · `handoff`). |
+| [**`ko`**](./skills/ko/SKILL.md) *(硬 — Harden)* | Focused Strike | **Debug** | Enforces disciplined root-cause debugging — reproduce, rank hypotheses, prove the cause, minimal fix, regression test. Zero band-aids. |
+| [**`shu`**](./skills/shu/SKILL.md) *(周 — Enfold)* | Strengthening | **Refactor** | Safely cleans up bloated or AI-slop code while preserving external behavior — baseline checks, tighter types, dead-code removal, contained blast radius. |
+| [**`in`**](./skills/in/SKILL.md) *(隠 — Conceal)* | Concealment | **Security** | Audits diffs and repos for real, exploitable vulnerabilities and leaked secrets (IDOR, SQLi/XSS, auth gaps, SSRF, secret exposure) with exact fixes. |
+| [**`ten`**](./skills/ten/SKILL.md) *(纏 — Wrap)* | Containment | **Ship PR** | Inspects your real git diff and writes concise, reviewer-first PRs with Before/After UI tables, backend breakdowns, and verification steps. |
 
 ---
 
-## How They Fit Together
+## The Hatsu Workflow
 
-1. **Before coding — `ren`**
-   Turn a casual prompt (*"add a search bar that feels fast and doesn't break"*) into a crisp, repo-grounded engineering specification with concrete mechanisms, edge cases, and acceptance criteria.
-2. **During coding — `zetsu`**
-   Run `zetsu on` in a large repository to generate a ≤150-line `.hatsu/map.md` and automatically inject a guarded rule block into your provider's instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/zetsu.mdc`, or `.github/copilot-instructions.md`). Toggle off cleanly anytime with `zetsu off`, or distill a long chat with `zetsu handoff`.
-3. **After coding — `ten`**
-   Generate a scannable, fluff-free Pull Request from your actual `git diff` — automatically adapting sections for UI changes (Before/After screenshot table), backend/API/DB changes, rollout notes, and verification steps, with optional `gh pr create --draft`.
+```text
+  Explore / Spec        Build Lean & Clean        Verify & Ship
+  ──────────────        ──────────────────        ─────────────
+  en  (trace code)  ──▶ zetsu (cut tokens)   ──▶  in  (security audit)
+  ren (refine spec)     ko    (root-cause fix)    ten (concise PR)
+                        shu   (safe refactor)
+```
 
 ---
 
 ## Quick Usage Examples
 
-- **Refine a prompt (`ren`):**
-  - *"Use `ren` to refine this prompt: ..."*
-  - *"Quick ren: fix the dropdown clipping on the right edge"*
-  - *"Deep ren: harden checkout against double charges and dropped connections"*
-- **Suppress token waste (`zetsu`):**
-  - *"Run `zetsu on` in this repo"* → builds `.hatsu/map.md` & wires always-on rules into your AI provider config
-  - *"Run `zetsu off`"* → cleanly removes the guarded rule block
-  - *"Run `zetsu handoff`"* → generates a compact <30-line context brief for a fresh session
-- **Write a PR (`ten`):**
-  - *"Use `ten` to write a PR for this branch"*
-  - *"Use `ten` and open a draft PR against `main`"*
+- **`ren`** — *"Use `ren` to refine this prompt: ..."* / *"Quick ren: fix the dropdown clipping on the right edge"*
+- **`en`** — *"Use `en` to trace how authentication works in this repo"* / *"Use `en` to onboard me to this codebase"*
+- **`zetsu`** — *"Run `zetsu on` in this repo"* / *"Run `zetsu off`"* / *"Run `zetsu handoff`"*
+- **`ko`** — *"Use `ko` to debug why checkout fails on retry"*
+- **`shu`** — *"Use `shu` to refactor `src/components/Dashboard.tsx` without changing behavior"*
+- **`in`** — *"Use `in` to run a security & secrets audit on this branch"*
+- **`ten`** — *"Use `ten` to write a PR for this branch"* / *"Use `ten` and open a draft PR against `main`"*
 
 ---
 
@@ -54,7 +55,11 @@ npx skills add j35dev/hatsu
 Install a specific skill:
 ```bash
 npx skills add j35dev/hatsu --skill ren
+npx skills add j35dev/hatsu --skill en
 npx skills add j35dev/hatsu --skill zetsu
+npx skills add j35dev/hatsu --skill ko
+npx skills add j35dev/hatsu --skill shu
+npx skills add j35dev/hatsu --skill in
 npx skills add j35dev/hatsu --skill ten
 ```
 
@@ -78,16 +83,21 @@ hatsu/
 └── skills/
     ├── ren/
     │   ├── SKILL.md
-    │   └── references/
-    │       └── examples.md
+    │   └── references/examples.md
+    ├── en/
+    │   └── SKILL.md
     ├── zetsu/
     │   ├── SKILL.md
-    │   └── references/
-    │       └── provider-snippets.md
+    │   └── references/provider-snippets.md
+    ├── ko/
+    │   └── SKILL.md
+    ├── shu/
+    │   └── SKILL.md
+    ├── in/
+    │   └── SKILL.md
     └── ten/
         ├── SKILL.md
-        └── references/
-            └── examples.md
+        └── references/examples.md
 ```
 
 ---
