@@ -281,7 +281,8 @@ function printHelp() {
   renderBanner();
   console.log(`
 ${c.gold("USAGE")}
-  npx github:j35dev/hatsu [command] [skills...] [options]
+  npx hatsu-skills [command] [skills...] [options]
+  hatsu [command] [skills...] [options]             ${c.mist("(after npm i -g hatsu-skills)")}
 
 ${c.gold("COMMANDS")}
   add [skills...]     Install skills into your agent skills directory (default)
@@ -301,11 +302,11 @@ ${c.gold("OPTIONS")}
   -h, --help          Show this help
 
 ${c.gold("EXAMPLES")}
-  npx github:j35dev/hatsu                         ${c.mist("# interactive Japanese scroll picker")}
-  npx github:j35dev/hatsu add ren zetsu ten -g    ${c.mist("# install globally for every project")}
-  npx github:j35dev/hatsu --all --agent claude    ${c.mist("# install all for Claude Code")}
-  npx github:j35dev/hatsu list                    ${c.mist("# view all techniques")}
-  npx github:j35dev/hatsu remove zetsu -g         ${c.mist("# uninstall a technique")}
+  npx hatsu-skills                                ${c.mist("# interactive Japanese scroll picker")}
+  npx hatsu-skills add ren zetsu ten -g           ${c.mist("# install globally for every project")}
+  npx hatsu-skills --all --agent claude           ${c.mist("# install all for Claude Code")}
+  npx hatsu-skills list                           ${c.mist("# view all techniques")}
+  npx hatsu-skills remove zetsu -g                ${c.mist("# uninstall a technique")}
 `);
 }
 

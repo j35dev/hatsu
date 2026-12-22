@@ -46,30 +46,34 @@ In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialize
 
 ## Installation
 
-### Via Built-in `npx` Installer *(Recommended — zero dependencies)*
+### Via `npx` *(Recommended — zero dependencies)*
 
-Run directly from GitHub (works immediately, even before publishing to npm):
 ```bash
-# Interactive picker (choose skills + coding agent)
-npx github:j35dev/hatsu
+# Interactive Japanese scroll picker (choose scope, skills & coding agent)
+npx hatsu-skills
 
 # Install all skills (auto-detects .agents, .claude, .cursor, .github, .windsurf)
-npx github:j35dev/hatsu --all -y
+npx hatsu-skills --all -y
 
-# Install specific skills
-npx github:j35dev/hatsu add ren zetsu ten
+# Install specific skills globally (~/)
+npx hatsu-skills add ren zetsu ten --global
 
-# Target a specific agent or install globally
-npx github:j35dev/hatsu --all --agent claude
-npx github:j35dev/hatsu --all --agent cursor --global
-npx github:j35dev/hatsu --all --agent all --force
+# Target a specific agent or all agents
+npx hatsu-skills --all --agent claude
+npx hatsu-skills --all --agent cursor --global
+npx hatsu-skills --all --agent all --force
 
 # List or remove skills
-npx github:j35dev/hatsu list
-npx github:j35dev/hatsu remove zetsu
+npx hatsu-skills list
+npx hatsu-skills remove zetsu --global
 ```
 
-*(Once published to npm, you can also run `npx hatsu` directly.)*
+### Via Global `npm` Install
+Install the `hatsu` CLI globally so you can run `hatsu` directly from any repo:
+```bash
+npm install -g hatsu-skills
+hatsu
+```
 
 ### Via `skills` CLI
 ```bash

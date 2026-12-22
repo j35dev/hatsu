@@ -1,10 +1,11 @@
 {
-  "name": "hatsu",
+  "name": "hatsu-skills",
   "version": "0.1.0",
   "description": "Custom-forged AI coding agent skills (ren, en, zetsu, ko, shu, in, ten) with a zero-dependency npx installer",
   "type": "module",
   "bin": {
-    "hatsu": "./bin/cli.mjs"
+    "hatsu-skills": "bin/cli.mjs",
+    "hatsu": "bin/cli.mjs"
   },
   "files": [
     "bin/",
@@ -26,9 +27,13 @@
     "copilot",
     "hatsu"
   ],
+  "homepage": "https://github.com/j35dev/hatsu#readme",
+  "bugs": {
+    "url": "https://github.com/j35dev/hatsu/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/j35dev/hatsu.git"
+    "url": "git+https://github.com/j35dev/hatsu.git"
   },
   "license": "MIT"
 }
