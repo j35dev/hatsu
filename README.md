@@ -46,21 +46,35 @@ In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialize
 
 ## Installation
 
-### Via Skills CLI
-Install all skills from `hatsu`:
+### Via Built-in `npx` Installer *(Recommended — zero dependencies)*
+
+Run directly from GitHub (works immediately, even before publishing to npm):
 ```bash
-npx skills add j35dev/hatsu
+# Interactive picker (choose skills + coding agent)
+npx github:j35dev/hatsu
+
+# Install all skills (auto-detects .agents, .claude, .cursor, .github, .windsurf)
+npx github:j35dev/hatsu --all -y
+
+# Install specific skills
+npx github:j35dev/hatsu add ren zetsu ten
+
+# Target a specific agent or install globally
+npx github:j35dev/hatsu --all --agent claude
+npx github:j35dev/hatsu --all --agent cursor --global
+npx github:j35dev/hatsu --all --agent all --force
+
+# List or remove skills
+npx github:j35dev/hatsu list
+npx github:j35dev/hatsu remove zetsu
 ```
 
-Install a specific skill:
+*(Once published to npm, you can also run `npx hatsu` directly.)*
+
+### Via `skills` CLI
 ```bash
+npx skills add j35dev/hatsu
 npx skills add j35dev/hatsu --skill ren
-npx skills add j35dev/hatsu --skill en
-npx skills add j35dev/hatsu --skill zetsu
-npx skills add j35dev/hatsu --skill ko
-npx skills add j35dev/hatsu --skill shu
-npx skills add j35dev/hatsu --skill in
-npx skills add j35dev/hatsu --skill ten
 ```
 
 ### Manual Installation
@@ -77,9 +91,12 @@ cp -r hatsu/skills/* .agents/skills/
 
 ```text
 hatsu/
+├── package.json
 ├── README.md
 ├── LICENSE
 ├── .gitignore
+├── bin/
+│   └── cli.mjs                      # Zero-dependency npx installer CLI
 └── skills/
     ├── ren/
     │   ├── SKILL.md

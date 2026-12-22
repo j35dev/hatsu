@@ -1,0 +1,34 @@
+{
+  "name": "hatsu",
+  "version": "0.1.0",
+  "description": "Custom-forged AI coding agent skills (ren, en, zetsu, ko, shu, in, ten) with a zero-dependency npx installer",
+  "type": "module",
+  "bin": {
+    "hatsu": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "ai",
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "copilot",
+    "hatsu"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j35dev/hatsu.git"
+  },
+  "license": "MIT"
+}
