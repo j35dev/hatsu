@@ -1,12 +1,9 @@
 ---
 name: zetsu
 description: >-
-  Suppresses token waste and context bloat in large codebases by generating a compact
-  repository map (.hatsu/map.md), enforcing surgical file-reading habits, and wiring an
-  automatic toggleable rule block into your AI provider's instruction file (AGENTS.md,
-  CLAUDE.md, GEMINI.md, Cursor rules, Copilot instructions). Use when the user asks to
-  save tokens, stop re-reading files, map a large codebase, toggle zetsu on/off, or
-  create a compact session handoff.
+  Use when the user asks to save tokens, stop re-reading files, map a large codebase,
+  turn zetsu on/off, or hand off a long session. Builds .hatsu/map.md and adds a
+  removable rule block to AGENTS.md, CLAUDE.md, or similar.
 ---
 
 # Zetsu — Token & Context Suppression
@@ -57,8 +54,19 @@ Check which AI provider instruction file(s) already exist in the repo root (cons
 Rules for wiring:
 1. If one or more provider files already exist, inject (or update in place) the exact guarded block `<!-- hatsu:zetsu:start --> ... <!-- hatsu:zetsu:end -->` at the top or bottom of each existing file.
 2. If **none** exist, create `AGENTS.md` (or the specific provider file the user named) containing the guarded block.
-3. **Idempotent updates**: If the markers already exist, replace only the text between them — never duplicate the block or alter surrounding rules.
-4. Report clearly which file(s) were updated and how to toggle it off (`zetsu off`).
+3. **One copy per provider.** If one file already pulls in another (`CLAUDE.md` containing `@AGENTS.md`, or a symlink), add the block only to the file being pulled in. Loading it twice wastes the tokens it is meant to save.
+4. **Idempotent updates**: If the markers already exist, replace only the text between them — never duplicate the block or alter surrounding rules.
+5. Report clearly which file(s) were updated and how to toggle it off (`zetsu off`).
+
+---
+
+## Workflow: `zetsu refresh` (Update the Map)
+
+1. Read the commit in the map's `Mapped at` line and run `git diff --name-status <commit>..HEAD`. If the line is missing or that commit no longer exists, rebuild the map.
+2. Update only the rows affected by added, moved, or deleted files and by manifest changes.
+3. Check that every path in the map still exists, then set `Mapped at` to the current commit.
+
+A wrong map costs more than no map. If you hit a stale path while working, fix that row right away.
 
 ---
 
@@ -78,6 +86,8 @@ When a conversation gets long and token-heavy, output a tight copy-pasteable han
 3. **Files Modified**: Exact list of touched files and what changed in each.
 4. **Next Concrete Step**: The exact next action to run in a fresh session.
 
+Include failed approaches under **Confirmed Facts & Decisions**, so the next session doesn't repeat them. Leave out secrets and tokens.
+
 Keep the handoff under **30 lines** — no storytelling or tool-log recaps.
 
 ---
@@ -88,6 +98,8 @@ Whenever `zetsu` is active, enforce these 6 rules strictly:
 1. **Map first**: Read `.hatsu/map.md` before exploring an unfamiliar part of the repo.
 2. **Grep before read**: Locate exact symbol definitions, imports, or line numbers with search tools *before* opening a file.
 3. **Bounded slices only**: Read only the relevant line range (e.g., 40–120 lines around the target function/component). Never read an entire 500+ line file unless a whole-file rewrite is required.
-4. **Zero re-reads**: Do not re-read a file already loaded in the current session unless it has been edited since the last read.
+4. **Zero re-reads**: Do not re-read a file already loaded in the current session unless it may have changed (edited by the user, a formatter, a branch switch) or its contents were lost when the context was compacted.
 5. **Skip noise**: Never read lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), minified bundles, `dist/`, `build/`, coverage reports, or generated migrations unless explicitly debugging them.
-6. **Offload wide scouting**: If a task requires surveying 5+ files across the repo, delegate the discovery pass to a read-only subagent and bring back only a compact summary of file paths, line numbers, and findings.
+6. **Offload wide scouting**: If a task requires surveying 5+ files across the repo and subagents are available, delegate the discovery pass to a read-only one and bring back only a compact summary of file paths, line numbers, and findings.
+
+These rules save tokens on *finding* code. Before editing, still read all of the code the change depends on: a wrong edit costs more than the read.

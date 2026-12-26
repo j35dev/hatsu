@@ -35,7 +35,7 @@ Fix the dropdown menu in `src/components/Dropdown.tsx` with two targeted changes
 Implement a live search input for the users table (`src/features/users/UsersTable.tsx`) with race-safe async querying and complete UI state handling.
 
 **Technical Specification**
-- **Input & Request Handling**: Debounce query changes (300ms) and cancel superseded in-flight requests using `AbortController` so slow earlier responses never overwrite newer results.
+- **Input & Request Handling**: Debounce query changes (300ms, default) and cancel superseded in-flight requests using `AbortController` so slow earlier responses never overwrite newer results.
 - **URL Sync**: Sync the active query to URL search params (`?q=`) so filtered views are bookmarkable and survive page reloads.
 - **UI State Machine**:
   - `loading`: Show a non-blocking inline loading indicator without causing Cumulative Layout Shift (CLS).
@@ -58,6 +58,10 @@ Implement a live search input for the users table (`src/features/users/UsersTabl
 - *"doesn't show old results"* → **`AbortController` cancellation + silent `AbortError` handling**
 - *"show something nice when nothing is found"* → **Actionable empty state + zero-CLS loading + recoverable error state**
 
+**Assumptions:**
+- 300ms debounce: no existing value in the repo.
+- The query is kept in the URL. Remove **URL Sync** and criterion 3 if you don't want that.
+
 ---
 
 ## Example 3: Deep Mode — Performance & Reliability Archetype
@@ -77,7 +81,7 @@ Harden the end-to-end checkout submission flow against duplicate charges, concur
 **Architecture & Data Contracts**
 - **Idempotency Protocol**: Generate a UUIDv4 `Idempotency-Key` per checkout attempt on the client and send it in the request header. Persist `(idempotency_key, status, response_payload)` with a unique DB constraint inside an atomic transaction so concurrent or retried requests return the original receipt instead of creating a second charge.
 - **Client Submission State Machine**: Model submission as `idle` → `submitting` → `succeeded` | `retryable_error` | `terminal_error`. Lock the submit control immediately in `submitting` to block double clicks.
-- **Bounded Timeout & Safe Retry**: Enforce a 15s request timeout via `AbortController`. On timeout, network drop, or `5xx`, transition to `retryable_error` and allow retrying with the **same** `Idempotency-Key`. Only mint a new key when the cart contents change.
+- **Bounded Timeout & Safe Retry**: Enforce a 15s (default) request timeout via `AbortController`. On timeout, network drop, or `5xx`, transition to `retryable_error` and allow retrying with the **same** `Idempotency-Key`. Only mint a new key when the cart contents change.
 
 **Failure Modes & Guardrails**
 - Do not clear cart state until the server returns a confirmed `2xx` order receipt.
@@ -93,3 +97,7 @@ Harden the end-to-end checkout submission flow against duplicate charges, concur
 - *"doesn't double charge"* → **`Idempotency-Key` header + unique DB constraint + atomic persistence + key reuse on retry**
 - *"clicks it twice"* → **Explicit submission state machine with locked `submitting` state**
 - *"internet drops"* → **15s `AbortController` timeout + cart preservation until confirmed `2xx` + `409` in-flight handling**
+
+**Assumptions:**
+- 15s timeout: raise it if the payment provider is regularly slower.
+- A duplicate request gets a `409` while the first is still running, instead of waiting for it.

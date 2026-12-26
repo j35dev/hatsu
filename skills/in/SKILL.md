@@ -1,10 +1,9 @@
 ---
 name: in
 description: >-
-  Audits codebases, diffs, API endpoints, and configs for real security vulnerabilities
-  and leaked secrets — covering auth/IDOR, injection (SQLi/XSS/command), secret exposure,
-  input validation, CORS/CSRF, and insecure defaults. Use when the user asks for a
-  security review, secrets check, vulnerability audit, or pre-deploy safety scan.
+  Use when the user asks for a security review, secrets check, vulnerability audit,
+  or pre-deploy safety scan of a diff, feature, or repo. Reports only exploitable
+  findings, with file:line evidence and fixes.
 ---
 
 # In — Security & Secrets Audit
@@ -18,9 +17,20 @@ Your job is to audit a branch diff, specific feature, or repository for **concre
 ## Core Rules
 
 1. **Evidence over paranoia.** Every finding must cite an exact `file:line`, explain the concrete attack vector / failure scenario, and provide a minimal fix. Never pad reports with theoretical warnings that don't apply to the code.
-2. **Never echo raw secret values.** If you detect a hardcoded API key, token, password, or private key, redact it in your report (e.g., `sk-live-****7a9f`) while naming the exact file and line.
+2. **Never echo raw secret values.** Redact them in your report (e.g., `sk-live-****7a9f`) and in your own tool output: search with file-and-line-only options (`rg -l`, or `rg -n -o -r '[redacted]' <pattern>`) so the value never enters the conversation.
 3. **Default to read-only audit.** Report findings first; only apply fixes automatically if the user explicitly asks to audit *and* fix.
 4. **Scope smartly.** If the user is on a feature branch, audit the branch diff first (`git diff <base>...HEAD` + untracked files) unless they ask for a full-repo audit.
+
+---
+
+## Workflow
+
+1. **Map the entry points** in scope: routes, server actions, webhooks, queue consumers, CLI args, file uploads.
+2. **Trace source to sink.** For each one, follow untrusted input to where it is used, against the classes below. Look for what already stops the attack: middleware, ORM parameterization, framework escaping, a check in the caller.
+3. **Try to disprove each candidate.** Report it only if you can write the attack as *who sends what, and what they get*. If one step depends on something you can't see, label it **Needs confirmation** and say what to check.
+4. **Check secrets in history as well as the working tree**: `git log --oneline --name-only -G '<pattern>' <base>..HEAD` for a branch, `--all` for a full audit. A secret that was ever pushed is compromised: the fix is to **rotate it first**, then remove it.
+
+The audit is done when every entry point in scope has been traced or listed as not covered.
 
 ---
 
@@ -39,20 +49,21 @@ Inspect the target code across these concrete vulnerability classes (skip catego
    - **SQL / NoSQL Injection**: String interpolation or concatenation in queries instead of parameterized queries.
    - **XSS**: Interpolating untrusted data into `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `document.write`, or unvalidated `javascript:` URLs in `href`/`src`.
    - **Command / Path Injection**: Passing user input into `exec`/`spawn` shells or `fs` path joins without allowlists / path-traversal normalization (`..`).
-   - **SSRF**: Fetching user-supplied URLs server-side without host/IP allowlisting (blocking internal metadata IPs like `169.254.169.254`).
+   - **SSRF**: Fetching user-supplied URLs server-side without a host allowlist. Checks on the URL string alone can be bypassed by redirects and DNS, so the resolved IP must be checked too (internal ranges, `169.254.169.254`).
 4. **API, Transport & Boundary Hardening**
    - Missing schema/type validation at API or webhook boundaries (including missing webhook signature verification).
-   - Overly permissive CORS (`Access-Control-Allow-Origin: *` combined with credentials).
+   - Overly permissive CORS: reflecting any request `Origin` (or `null`) while allowing credentials. A literal `*` with credentials is refused by browsers, so it is a bug but not this exploit.
    - Missing rate limiting on auth, OTP, password reset, or expensive endpoints.
    - Mass assignment (spreading raw `req.body` directly into DB `create`/`update`).
 5. **Dependencies & Config**
+   - Known-vulnerable packages, using the project's own audit command (`npm audit --omit=dev`, `pip-audit`, `govulncheck`). Report the ones whose vulnerable code this project actually uses.
    - Obvious dangerous config flags (`rejectUnauthorized: false`, disabled CSRF/SSL verification, debug mode enabled in production config).
 
 ---
 
 ## Output Format
 
-Group findings strictly by severity. If no real issues are found, say so clearly and state what was checked.
+Group findings strictly by severity. If no real issues are found, say so clearly. Either way, state what was checked and what was not.
 
 ### Severity Levels
 - **CRITICAL**: Directly exploitable secret leak, auth bypass, RCE, SQLi, or cross-tenant data exposure. Must fix before merge/deploy.
@@ -64,8 +75,9 @@ Group findings strictly by severity. If no real issues are found, say so clearly
 ```markdown
 #### [SEVERITY] Short Title
 - **Location**: `path/to/file.ts:42`
-- **Issue**: 1–2 sentences explaining the exact vulnerability and how it can be abused.
+- **Attack**: Who sends what, and what they get.
+- **Why it works**: The missing or broken check, in one sentence.
 - **Fix**: Concrete minimal code change or pattern to remediate it.
 ```
 
-End with a **1-line Verdict**: `PASS` (no Critical/High findings), `WARN` (Medium/Low only), or `BLOCK` (Critical/High found).
+End with a **1-line Verdict**: `BLOCK` (any Critical/High), `WARN` (only Medium/Low, or something needs confirmation), or `PASS` (no findings).

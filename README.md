@@ -11,12 +11,12 @@ In *Hunter x Hunter*, **Hatsu** is the personal expression of Nen — specialize
 | Skill | Nen Technique | Stage | Purpose |
 | :--- | :--- | :--- | :--- |
 | [**`ren`**](./skills/ren/SKILL.md) *(練 — Refine)* | Enhancement | **Before coding** | Upgrades vague English prompts into senior-engineer technical specs grounded in your repo (`quick` · `standard` · `deep`). |
-| [**`en`**](./skills/en/SKILL.md) *(円 — Circle)* | Radar / Sensing | **Explore** | Traces any feature end-to-end (UI → state → API → DB) or onboards you to a repo with flow diagrams and exact `file:line` citations. |
+| [**`en`**](./skills/en/SKILL.md) *(円 — Circle)* | Radar / Sensing | **Explore** | Traces any feature end-to-end (UI → state → API → DB) onboards you to a repo, or shows what a change would affect, with flow diagrams and exact `file:line` citations. |
 | [**`zetsu`**](./skills/zetsu/SKILL.md) *(絶 — Suppress)* | Suppression | **During coding** | Cuts token burn in large repos via a compact `.hatsu/map.md`, surgical read habits, and a toggleable always-on provider rule block (`on` · `off` · `refresh` · `handoff`). |
 | [**`ko`**](./skills/ko/SKILL.md) *(硬 — Harden)* | Focused Strike | **Debug** | Enforces disciplined root-cause debugging — reproduce, rank hypotheses, prove the cause, minimal fix, regression test. Zero band-aids. |
 | [**`shu`**](./skills/shu/SKILL.md) *(周 — Enfold)* | Strengthening | **Refactor** | Safely cleans up bloated or AI-slop code while preserving external behavior — baseline checks, tighter types, dead-code removal, contained blast radius. |
 | [**`in`**](./skills/in/SKILL.md) *(隠 — Conceal)* | Concealment | **Security** | Audits diffs and repos for real, exploitable vulnerabilities and leaked secrets (IDOR, SQLi/XSS, auth gaps, SSRF, secret exposure) with exact fixes. |
-| [**`ten`**](./skills/ten/SKILL.md) *(纏 — Wrap)* | Containment | **Ship PR** | Inspects your real git diff and writes concise, reviewer-first PRs with Before/After UI tables, backend breakdowns, and verification steps. |
+| [**`ten`**](./skills/ten/SKILL.md) *(纏 — Wrap)* | Containment | **Ship PR** | Writes reviewer-first PRs from your real git diff. For frontend changes, runs both versions of the app and adds Before/After screenshots. |
 
 ---
 
@@ -118,7 +118,9 @@ hatsu/
     │   └── SKILL.md
     └── ten/
         ├── SKILL.md
-        └── references/examples.md
+        ├── references/examples.md
+        ├── references/screenshots.md
+        └── scripts/publish-screenshots.mjs   # Puts PR images on a pr-assets branch
 ```
 
 ---
@@ -127,7 +129,7 @@ hatsu/
 
 Each skill lives in `skills/<skill-name>/` and follows progressive disclosure:
 
-1. Create `skills/<skill-name>/SKILL.md` with concise YAML frontmatter (`name` and `description`) and clear procedural instructions.
+1. Create `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name` and `description`) and clear procedural instructions. Start the description with "Use when…": agents often see only its first line or two.
 2. Keep `SKILL.md` focused and high-signal; place longer examples, templates, or scripts in `references/` or `scripts/`.
 3. Register the new skill in the [Skills](#skills) table above.
 

@@ -1,6 +1,6 @@
 {
   "name": "hatsu-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Custom-forged AI coding agent skills (ren, en, zetsu, ko, shu, in, ten) with a zero-dependency npx installer",
   "type": "module",
   "bin": {

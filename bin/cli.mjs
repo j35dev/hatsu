@@ -19,7 +19,7 @@ const SKILL_META = {
   ko: { kanji: "硬", stage: "DEBUG", tagline: "Root-cause debugging — zero band-aid fixes" },
   shu: { kanji: "周", stage: "REFACTOR", tagline: "Safe cleanup & de-slop preserving exact behavior" },
   in: { kanji: "隠", stage: "SECURITY", tagline: "Audit diffs & repos for exploits & leaked secrets" },
-  ten: { kanji: "纏", stage: "PR", tagline: "Concise, adaptive PRs with UI Before/After tables" },
+  ten: { kanji: "纏", stage: "PR", tagline: "Reviewer-first PRs with real Before/After screenshots" },
 };
 
 const SKILL_ORDER = ["ren", "en", "zetsu", "ko", "shu", "in", "ten"];

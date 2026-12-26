@@ -1,11 +1,9 @@
 ---
 name: en
 description: >-
-  Maps unfamiliar codebases and traces features end-to-end (UI trigger -> state ->
-  API/controller -> service -> database/external calls) with exact file:line citations
-  and a crisp architecture flow diagram. Use when the user asks "how does X work",
-  wants to onboard onto a repo, trace a request or data flow, or understand a module
-  before modifying it.
+  Use when the user asks "how does X work", wants to onboard onto a repo, trace a
+  request or data flow, or find what a change would affect. Read-only; answers with
+  file:line citations and a flow diagram.
 ---
 
 # En — Codebase Radar & Feature Tracer
@@ -32,6 +30,7 @@ Auto-select based on the user's question:
 
 - **Feature Trace** *(default — "how does X work?")*: End-to-end trace of one user action, API endpoint, or background job.
 - **Repo Onboarding** *("explain this repo" / "onboard me")*: High-level system architecture, tech stack, key directories, entry points, and local dev workflow.
+- **Impact Check** *("what breaks if I change X?" / before modifying X)*: Everything that depends on one symbol, endpoint, table, or config key.
 
 ---
 
@@ -49,9 +48,18 @@ Follow the data and control flow hop-by-hop:
 4. **Persistence / External I/O** (DB queries/ORM, cache, third-party APIs, queues)
 5. **Output / Side Effects** (response shape, UI state updates, emitted events, webhooks)
 
-### Step 3: Output the Map
+When a hop goes through indirection (dependency injection, event names, string keys, generated clients), search for the registration as well as the call. If the target still can't be pinned down, mark that hop **unverified** and say what would settle it.
 
-Use this clean, scannable format:
+For an **Impact Check**, walk the other way: find every caller, importer, string reference, test, and external consumer of the target, and repeat for each caller until you reach an entry point.
+
+### Step 3: Check the Receipts
+Before answering, confirm that each `file:line` you are about to cite shows the symbol you say it does. Correct or drop any that don't. The trace is complete when every hop from trigger to output is either cited or marked unverified.
+
+### Step 4: Output the Map
+
+For an **Impact Check**, output a table of `Dependent | File & Symbol | What breaks | Covered by test?`, followed by the safest order to make the change. For **Repo Onboarding**, replace the trace table with a directory-role table and the exact commands to install, run, and test.
+
+Otherwise use this format:
 
 1. **TL;DR (2–3 sentences)**: Plain-English explanation of how the system/feature actually works.
 2. **Flow Diagram**: A compact ASCII or Mermaid `flowchart LR` / `sequenceDiagram` showing the real hops (keep it ≤ 10 nodes so it reads instantly).
